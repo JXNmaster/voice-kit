@@ -1,7 +1,7 @@
 # Engine
 
-The kit's rules as code, for tools that can run TypeScript (Node 22: `node --experimental-strip-types`,
-or any bundler). No dependencies. The same code ships as `@jxnmaster/stack` (the version in
+The kit's rules as code. `src/` is TypeScript; `dist/` is the same as plain JavaScript that Node 18+
+runs with no install (`import { voiceProblems } from "./engine/dist/voice.js"`). No dependencies. The same code ships as `@jxnmaster/stack` (the version in
 `STACK_VERSION`).
 
 | File | What it does |

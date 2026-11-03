@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 (2026-11-03)
+`scripts/check.mjs` checks a draft for AI tells and unlisted claims with no AI and no install.
+`engine/dist` is the engine as plain JavaScript. Engine matches stack 1.9.1: curly apostrophes no
+longer hide a tell. **Redo:** nothing.
+
 ## 1.2.0 (2026-11-03)
 The kit has its own public repo (github.com/JXNmaster/voice-kit), shared by every organization.
 `engine/` carries the rules as code (matches `@jxnmaster/stack` 1.9.0). `pack/ndmax-and-legal.md`

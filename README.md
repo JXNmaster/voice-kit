@@ -16,7 +16,8 @@ It re-reads `RUN.md` every run, so an update here changes the next run.
 | `profiles/example.md` | Copy it into your own repo and fill it in. Filled-in profiles never live here. |
 | `pack/` | The method: prompts, rubric, AI tells, charter template, legal-writing changes |
 | `scripts/` | Public-site pull (sitemap, robots.txt) and Docebo catalog pull (Node 18+, no installs) |
-| `engine/` | The same rules as code: checks, merge, feedback, store, interview (TypeScript, no dependencies) |
+| `engine/` | The same rules as code: checks, merge, feedback, store, interview (TypeScript source and plain JS in `engine/dist`, no dependencies) |
+| `scripts/check.mjs` | Code's read of a draft: AI tells and claims not on your list (`node scripts/check.mjs draft.md --claims claims.json`) |
 | `VERSION`, `CHANGELOG.md` | Every change bumps the version and says which steps to redo |
 
 ## What lives where

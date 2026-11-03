@@ -13,7 +13,8 @@ README.md first.
   `packages/stack/src/{voice,stance,claims,learn,voice-store,voice-interview}.ts` and
   `packages/stack/sql/voice.sql`. A change made here goes into business-tester in the same session
   (with that package's version bump), and the reverse. `engine/STACK_VERSION` says which stack
-  version this copy matches.
+  version this copy matches. After changing `engine/src`, rebuild `engine/dist` (plain JS that Node runs
+  with no install): `npx -p typescript tsc --strict --target es2022 --module nodenext --moduleResolution nodenext --outDir engine/dist engine/src/*.ts`.
 - `RUN.md`, `LAYERS.md` and `engine/` describe the same rules. Change them together.
 - Keep the voice rules this kit teaches in our own words here too: decide first, specific, the
   reader's words, no em dashes.

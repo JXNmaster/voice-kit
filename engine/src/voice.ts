@@ -102,7 +102,7 @@ export const TELLS: readonly Tell[] = [
   { key: "deserve", strength: "strong", pattern: /\b(because (you|they|every \w+|your \w+) deserves?|deserves? (the best|nothing less|better)|elevate your|unlock the (power|potential))\b/i,
     why: "a slogan in place of a reason", fix: "Give the real reason in the buyer's words." },
   { key: "em_dash", strength: "strong", pattern: /—|\s–\s/,
-    why: "an em dash, the most-spotted AI punctuation (Ben, 2026-11-03: never, unless the voice asks for them)", fix: "Use a comma, a period or parentheses, or split it into two sentences." },
+    why: "an em dash, the most-spotted AI punctuation (never, unless the voice asks for them)", fix: "Use a comma, a period or parentheses, or split it into two sentences." },
   { key: "hype", strength: "strong", pattern: /\b(game[- ]chang(er|ers|ing)|revolutioni[sz](e|es|ing)|transformative|cutting[- ]edge|state[- ]of[- ]the[- ]art|seamless(ly)?|supercharge[sd]?|next[- ]level|world[- ]class|best[- ]in[- ]class|second to none|one[- ]stop[- ]shop|secret sauce|unsung hero)\b/i,
     why: "hype words that could sit on any product's page", fix: "Say what it does and the detail that proves it." },
   { key: "hook_line", strength: "strong", pattern: /\b(here'?s the (thing|kicker|catch|deal|truth)|let'?s (be honest|face it|dive in|break (it|this) down)|the truth is,|picture this|imagine a world|spoiler( alert)?:|buckle up)\b|(^|[.!?]\s+)(the (result|answer|best part|catch|kicker|secret|twist|difference|good news|bottom line)|why does (this|it|that) matter|what does (this|that) mean|sound familiar)\?/i,
@@ -139,7 +139,8 @@ export type VoiceFinding = { key: string; level: "fail" | "rewrite"; text: strin
 // Plain text in, findings out (strip HTML first; check rendered text, not Markdown source). Strong
 // tells and chat leftovers always report; weak tells report only when two or more show up together,
 // as the research advises. `allow`: tell keys this voice uses on purpose (its profile's `allow`).
-export function voiceProblems(text: string, opts: { allow?: readonly string[] } = {}): VoiceFinding[] {
+export function voiceProblems(raw: string, opts: { allow?: readonly string[] } = {}): VoiceFinding[] {
+  const text = raw.replace(/[\u2018\u2019]/g, "'"); // curly apostrophes read like straight ones ("isn’t just")
   const out: VoiceFinding[] = [];
   const weak: VoiceFinding[] = [];
   const allowed = new Set(opts.allow ?? []);
@@ -233,5 +234,5 @@ export const VOICE_STEPS: readonly string[] = [
   "Code check (`voiceProblems`): fix every finding.",
   "A fresh reviewer, another model family where you can, scores it against `VOICE_RUBRIC` (`editorPrompt`); code decides (`rubricVerdict`).",
   "Revise once; stop after two rounds (later rounds drift).",
-  "Ben's 👍/👎 and notes become lessons, and lines he likes join the examples.",
+  "The owner's 👍/👎 and notes become lessons, and lines they like join the examples.",
 ];
