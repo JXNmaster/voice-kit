@@ -1,0 +1,14 @@
+# Engine
+
+The kit's rules as code, for tools that can run TypeScript (Node 22: `node --experimental-strip-types`,
+or any bundler). No dependencies. The same code ships as `@jxnmaster/stack` (the version in
+`STACK_VERSION`).
+
+| File | What it does |
+| :- | :- |
+| `voice.ts` | The brief, voice profile, writer and editor prompts, AI-tell checks (`voiceProblems`), the 7-line rubric |
+| `stance.ts` | The charter: beliefs and stances, `stanceFor`, the gap ladder, the programmatic-page gate, owner questions, release intake |
+| `claims.ts` | `claimProblems`: any number, price, ranking, promise or certification not on the claims list |
+| `learn.ts` | Layers and merging (stricter wins), reading feedback into small changes |
+| `voice-store.ts` | Versions, undo, held changes, promotion; tables in `sql/voice.sql`, on a database you pass in |
+| `voice-interview.ts` | The step-by-step voice interview |

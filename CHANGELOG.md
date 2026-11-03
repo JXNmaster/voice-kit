@@ -1,0 +1,16 @@
+# Changelog
+
+## 1.2.0 (2026-11-03)
+The kit has its own public repo (github.com/JXNmaster/voice-kit), shared by every organization.
+`engine/` carries the rules as code (matches `@jxnmaster/stack` 1.9.0). `pack/ndmax-and-legal.md`
+is now `pack/legal-writing.md`. **Redo:** nothing; update any profile that names the old pack file.
+
+## 1.1.0 (2026-11-01)
+Layers and learning, matching `@jxnmaster/stack` 1.5.0: `LAYERS.md` (the layer file, merge rules,
+how feedback is sorted and where it lands). Step 3 also writes layer `.json` files, step 5 writes
+`claims.json`, and step 8 logs numbered versions and moves a change up once 3 people make it.
+**Redo:** steps 3, 5 and 8 (write the `.json` files next to the `.md` ones).
+
+## 1.0.0 (2026-11-01)
+First versioned kit: the RUN.md entry file, profiles, the method pack, the site and Docebo pull
+scripts, and step 8 (apply feedback notes at the narrowest layer, with a log and undo).
