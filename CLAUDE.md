@@ -8,8 +8,7 @@ README.md first.
   claims, customer or employee words, internal docs, or secrets. Those live in that organization's
   own repo, which points here. A filled-in profile is never committed here.
 - **Every change bumps `VERSION`** (patch for fixes, minor for new steps or rules, major when a run
-  must redo earlier output) **and adds a `CHANGELOG.md` entry** that says which steps to redo. Tag
-  each release `v<version>`.
+  must redo earlier output) **and adds a `CHANGELOG.md` entry** that says which steps to redo.
 - **`engine/` and `@jxnmaster/stack` stay identical.** The engine files are a copy of business-tester
   `packages/stack/src/{voice,stance,claims,learn,voice-store,voice-interview}.ts` and
   `packages/stack/sql/voice.sql`. A change made here goes into business-tester in the same session

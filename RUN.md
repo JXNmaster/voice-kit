@@ -2,7 +2,7 @@
 
 Kit version: see `VERSION`. Home: https://github.com/JXNmaster/voice-kit (public). **Before every
 run, fetch the latest copy (`git pull`, or clone it fresh) and re-read this file.** To stay on a
-version, check out its tag instead (`git checkout v1.2.0`). If `VERSION` changed since the last run (it's recorded in
+version, check out the commit that set it (`git log -- VERSION`). If `VERSION` changed since the last run (it's recorded in
 `<workspace>/kit-version.txt`), read `CHANGELOG.md` and redo the steps it names.
 
 You're building or updating a writing system for one organization: a brand voice, tone by channel,

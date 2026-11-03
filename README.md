@@ -17,7 +17,7 @@ It re-reads `RUN.md` every run, so an update here changes the next run.
 | `pack/` | The method: prompts, rubric, AI tells, charter template, legal-writing changes |
 | `scripts/` | Public-site pull (sitemap, robots.txt) and Docebo catalog pull (Node 18+, no installs) |
 | `engine/` | The same rules as code: checks, merge, feedback, store, interview (TypeScript, no dependencies) |
-| `VERSION`, `CHANGELOG.md` | Every change bumps the version; each release is tagged `v<version>` |
+| `VERSION`, `CHANGELOG.md` | Every change bumps the version and says which steps to redo |
 
 ## What lives where
 - **Here:** the generic method and engine only. No brand material, no company material, no secrets.
