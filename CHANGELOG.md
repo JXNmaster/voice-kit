@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 (2026-11-28)
+The opinion catalog: a stance can carry `tags`, `strength` and `said` (the person's own words, quoted
+exactly). `charterWith` lays a person's opinions over a brand's charter (theirs win on the same
+question), `opinionCatalog` groups them by topic, and `opinionMinePrompt` + `parseMinedOpinions` find
+opinions in what someone wrote, keeping only those with a verbatim quote. Engine matches stack 1.13.0.
+**Redo:** nothing; add opinions to a charter when you have the person's own words.
+
 ## 1.3.0 (2026-11-03)
 `scripts/check.mjs` checks a draft for AI tells and unlisted claims with no AI and no install.
 `engine/dist` is the engine as plain JavaScript. Engine matches stack 1.9.1: curly apostrophes no

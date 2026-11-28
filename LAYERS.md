@@ -50,3 +50,11 @@ this kit get the same answer.
    it back."
 6. When 3 or more people under one layer make the same change, it moves up to that layer.
    Examples and claims never move up this way.
+
+## Opinions (kit 1.4.0)
+
+A stance can be one person's opinion: add `tags` (what it's about), `strength` (firm or leaning) and
+`said` (their own words, copied exactly, with where they said it). Opinions sit on the person's layer
+and win over a brand's stance on the same question (`charterWith`). To find them in what someone wrote,
+use `opinionMinePrompt`, then keep only what `parseMinedOpinions` returns: an opinion with no quote
+found word for word in the source is dropped. Only ever the person's own words, never anyone else's.

@@ -14,6 +14,15 @@ import type { Channel, VoiceBrief } from "./voice.js";
 
 export type StanceSource = "evidence" | "owner" | "rule" | "default";
 
+// The opinion catalog (Ben, 2026-11-28): "build a system that learns my opinions about topics and
+// modifies the content accordingly ... applied across all of our portfolio products ... I think all
+// content should have an opinion catalog." A stance is one opinion. Stances live in the voice layers
+// (learn.ts: org, brand, user), so every opinion has a version, a history and undo, and Magic Wand
+// owners get the same thing per app. Tags group the catalog; `said` keeps the person's own words.
+export const OPINION_TAGS = ["technology", "ai", "people", "ethics", "business", "money", "marketing", "selling", "design", "writing", "product", "work", "learning", "privacy"] as const;
+export type OpinionTag = (typeof OPINION_TAGS)[number];
+export type OpinionWhere = "chat" | "email" | "text" | "notes" | "guide_answer" | "builder_chat" | "owner";
+
 export type Stance = {
   key: string;
   topic: string; // the buyer's question, in their words ("what do I get a dad who has everything?")
@@ -23,6 +32,9 @@ export type Stance = {
   unless?: string; // the one named condition that flips it
   source: StanceSource;
   evidence?: string[]; // where it came from (test result, review count, the owner's own words)
+  tags?: OpinionTag[]; // what it's about, for the catalog
+  strength?: "firm" | "leaning"; // firm: said plainly or more than once; leaning: said once, with a hedge
+  said?: { text: string; where: OpinionWhere; at?: string }[]; // the person's own words, verbatim, short
 };
 
 export type Charter = {
@@ -174,4 +186,67 @@ export function charterPrompt(brand: string, sources: string): string {
     `Rules:\n- forWho and notFor: specific people, not demographics alone.\n- 3 to 5 beliefs that would show up in everything ${brand} says.\n- 20 to 40 stances, one per question buyers actually ask (take the questions from the sources). Each position picks a side in one sentence; put the single condition that flips it in "unless".\n- "because" is a fact or the buyer's own words from the sources. Set source to "evidence" and list the evidence, or "default" if the sources don't decide it.\n- never: what ${brand} won't recommend, claim or do.\n- rivals: name when each is honestly the better pick.\n- Use only the sources. Invent nothing.`,
     `JSON shape: {"brand","forWho","notFor","beliefs":[],"stances":[{"key","topic","match":[],"position","because","unless","source","evidence":[]}],"never":[],"rivals":[{"name","whenTheyWin"}]}`,
   ].join("\n\n");
+}
+
+// ---- The catalog feeds every brand's charter. A person's or owner's opinion (a voice layer's stance)
+// replaces the brand's own stance on the same question (same key, or the opinion's topic lands on it);
+// the rest are added, so a guide on a question only the person has an opinion about still has one.
+// Opinions come first, so on an equal match the person's view wins.
+export function charterWith(c: Charter, opinions: readonly Stance[], never: readonly string[] = []): Charter {
+  const replaced = new Set<string>();
+  for (const o of opinions) {
+    replaced.add(o.key);
+    const hit = stanceFor({ ...c, stances: c.stances.filter((s) => !replaced.has(s.key)) }, o.topic);
+    if (hit && (o.source === "owner" || hit.source !== "evidence" || o.strength === "firm")) replaced.add(hit.key);
+  }
+  return { ...c, stances: [...opinions, ...c.stances.filter((s) => !replaced.has(s.key))], never: [...new Set([...c.never, ...never])] };
+}
+
+export function opinionCatalog(opinions: readonly Stance[]): Record<string, Stance[]> {
+  const out: Record<string, Stance[]> = {};
+  for (const o of opinions) for (const t of o.tags?.length ? o.tags : ["other"]) (out[t] ??= []).push(o);
+  return out;
+}
+
+// ---- Finding opinions in a person's own words (chats, sent email, sent texts, their notes). The
+// model reads; code keeps only what the person said, quoted word for word from the source, with no
+// hedge in the position. Other people's words in the same thread are never quoted or kept.
+export function opinionMinePrompt(person: string, where: OpinionWhere, text: string, existing: readonly Stance[] = []): string {
+  return [
+    `Below are messages ${person} wrote (${where}). Find ${person}'s opinions: what they think is true, right, wrong, better or worse about technology, AI, people, ethics, business, money, marketing, selling, design, writing, products, work, learning or privacy.`,
+    `<source>\n${text}\n</source>`,
+    existing.length ? `Opinions already known (skip these unless the source adds a reason or a flip condition):\n${existing.map((o) => `- ${o.key}: ${o.position}`).join("\n")}` : "",
+    `Rules:\n- Only ${person}'s own words. Never anything another person wrote, and nothing about anyone's private life, health, family or address.\n- An opinion is a view that would shape what we write ("judge an idea by what a signup cost, not clicks"), not a task, a fact about a project or a passing remark.\n- position: one sentence that picks a side, in plain words, no "it depends".\n- said: 1 to 3 quotes copied word for word from the source (each under 200 characters).\n- because: the reason ${person} gave, or "" if none. unless: the condition they named that flips it, or omit.\n- strength: "firm" if said plainly or more than once, else "leaning".\n- tags: from ${OPINION_TAGS.join(", ")}.\n- match: 2 to 5 short phrases a reader's question would contain.\n- Invent nothing. No opinions is a fine answer.`,
+    `Reply in JSON: {"opinions":[{"key","topic","match":[],"position","because","unless","strength","tags":[],"said":[{"text"}]}]}`,
+  ].filter(Boolean).join("\n\n");
+}
+
+const norm = (t: string) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, " ").trim();
+
+export function parseMinedOpinions(raw: unknown, source: string, where: OpinionWhere, at?: string): Stance[] {
+  const src = norm(source);
+  const list = (raw as { opinions?: unknown })?.opinions;
+  if (!Array.isArray(list)) return [];
+  const out: Stance[] = [];
+  for (const x of list as Partial<Stance & { said: { text?: string }[] }>[]) {
+    if (!x || typeof x.position !== "string" || typeof x.topic !== "string" || !x.position.trim() || HEDGE.test(x.position)) continue;
+    const said = (Array.isArray(x.said) ? x.said : []).map((q) => (typeof q?.text === "string" ? q.text.trim() : "")).filter((q) => q.length >= 8 && q.length <= 200 && src.includes(norm(q)));
+    if (!said.length) continue; // no verbatim quote from the person: not kept
+    const tags = (Array.isArray(x.tags) ? x.tags : []).filter((t): t is OpinionTag => (OPINION_TAGS as readonly string[]).includes(t as string));
+    const match = (Array.isArray(x.match) ? x.match : []).filter((m): m is string => typeof m === "string" && !!m.trim()).slice(0, 6);
+    const key = (typeof x.key === "string" && /^[a-z0-9_-]{2,60}$/.test(x.key) ? x.key : x.topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50)) || "opinion";
+    out.push({
+      key,
+      topic: x.topic.trim().slice(0, 200),
+      match: match.length ? match : [x.topic.trim().toLowerCase().slice(0, 60)],
+      position: x.position.trim().slice(0, 400),
+      because: (typeof x.because === "string" && x.because.trim()) || `In their own words: "${said[0]}"`,
+      ...(typeof x.unless === "string" && x.unless.trim() ? { unless: x.unless.trim().slice(0, 300) } : {}),
+      source: "owner",
+      strength: x.strength === "firm" ? "firm" : "leaning",
+      tags,
+      said: said.slice(0, 3).map((text) => ({ text, where, ...(at ? { at } : {}) })),
+    });
+  }
+  return out;
 }
