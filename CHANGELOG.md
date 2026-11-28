@@ -4,7 +4,8 @@
 The opinion catalog: a stance can carry `tags`, `strength` and `said` (the person's own words, quoted
 exactly). `charterWith` lays a person's opinions over a brand's charter (theirs win on the same
 question), `opinionCatalog` groups them by topic, and `opinionMinePrompt` + `parseMinedOpinions` find
-opinions in what someone wrote, keeping only those with a verbatim quote. Engine matches stack 1.13.0.
+opinions in what someone wrote, keeping only those with a verbatim quote. `ownWordsOnly` cuts quoted
+replies and forwards first, and a stance's `because` is never the quote itself. Engine matches stack 1.13.0.
 **Redo:** nothing; add opinions to a charter when you have the person's own words.
 
 ## 1.3.0 (2026-11-03)

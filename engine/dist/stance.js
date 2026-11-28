@@ -21,6 +21,7 @@ exports.charterPrompt = charterPrompt;
 exports.charterWith = charterWith;
 exports.opinionCatalog = opinionCatalog;
 exports.opinionMinePrompt = opinionMinePrompt;
+exports.ownWordsOnly = ownWordsOnly;
 exports.parseMinedOpinions = parseMinedOpinions;
 // The opinion catalog (Ben, 2026-11-28): "build a system that learns my opinions about topics and
 // modifies the content accordingly ... applied across all of our portfolio products ... I think all
@@ -198,8 +199,22 @@ function opinionMinePrompt(person, where, text, existing = []) {
     ].filter(Boolean).join("\n\n");
 }
 const norm = (t) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, " ").trim();
+// Only the person's own words count: quoted replies ("> ..." lines) and everything after an
+// "On <date>, <someone> wrote:" or a forwarded-message header belong to someone else and are cut
+// before any quote is matched.
+function ownWordsOnly(source) {
+    const out = [];
+    for (const line of source.split(/\r?\n/)) {
+        if (/^\s*On .{4,200} wrote:\s*$/i.test(line) || /^-{2,}\s*(Forwarded|Original) message/i.test(line) || /^\s*From: .+/i.test(line))
+            break;
+        if (/^\s*>/.test(line))
+            continue;
+        out.push(line);
+    }
+    return out.join("\n");
+}
 function parseMinedOpinions(raw, source, where, at) {
-    const src = norm(source);
+    const src = norm(ownWordsOnly(source));
     const list = raw?.opinions;
     if (!Array.isArray(list))
         return [];
@@ -218,7 +233,8 @@ function parseMinedOpinions(raw, source, where, at) {
             topic: x.topic.trim().slice(0, 200),
             match: match.length ? match : [x.topic.trim().toLowerCase().slice(0, 60)],
             position: x.position.trim().slice(0, 400),
-            because: (typeof x.because === "string" && x.because.trim()) || `In their own words: "${said[0]}"`,
+            // Never the quote itself: \`because\` reaches the writer as proof, and the person's own words stay private.
+            because: (typeof x.because === "string" && x.because.trim() && !said.some((q) => norm(x.because).includes(norm(q))) ? x.because.trim().slice(0, 300) : "") || "The owner's own view.",
             ...(typeof x.unless === "string" && x.unless.trim() ? { unless: x.unless.trim().slice(0, 300) } : {}),
             source: "owner",
             strength: x.strength === "firm" ? "firm" : "leaning",
