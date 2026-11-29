@@ -197,7 +197,10 @@ export function charterWith(c: Charter, opinions: readonly Stance[], never: read
   const kept: Stance[] = [];
   for (const o of opinions) {
     replaced.add(o.key);
-    const hit = stanceFor({ ...c, stances: c.stances.filter((s) => !replaced.has(s.key)) }, o.topic);
+    // Same question only when each one's match words hit the other's topic: one shared loose word
+    // ("how much", "ai") would otherwise drop a brand's tested stance for an opinion about something else.
+    const near = stanceFor({ ...c, stances: c.stances.filter((s) => !replaced.has(s.key)) }, o.topic);
+    const hit = near && stanceFor({ ...c, stances: [o] }, near.topic) ? near : null;
     // A brand stance backed by evidence gives way only to a firm opinion; a leaning one waits.
     if (hit && hit.source === "evidence" && o.strength !== "firm") continue;
     if (hit) replaced.add(hit.key);

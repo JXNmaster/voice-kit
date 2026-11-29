@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.1 (2026-11-29)
+`charterWith` replaces a brand's stance only when the opinion is about the same question: each one's
+match words must hit the other's topic. One shared loose word ("how much", "ai") had dropped tested
+stances once a catalog grew large. Engine matches stack 1.13.1. **Redo:** nothing.
+
 ## 1.4.0 (2026-11-28)
 The opinion catalog: a stance can carry `tags`, `strength` and `said` (the person's own words, quoted
 exactly). `charterWith` lays a person's opinions over a brand's charter (theirs win on the same
