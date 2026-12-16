@@ -10,7 +10,7 @@ README.md first.
 - **Every change bumps `VERSION`** (patch for fixes, minor for new steps or rules, major when a run
   must redo earlier output) **and adds a `CHANGELOG.md` entry** that says which steps to redo.
 - **`engine/` and `@jxnmaster/stack` stay identical.** The engine files are a copy of business-tester
-  `packages/stack/src/{voice,stance,claims,learn,voice-store,voice-interview}.ts` and
+  `packages/stack/src/{voice,stance,claims,learn,voice-store,voice-interview,codex}.ts` and
   `packages/stack/sql/voice.sql`. A change made here goes into business-tester in the same session
   (with that package's version bump), and the reverse. `engine/STACK_VERSION` says which stack
   version this copy matches. After changing `engine/src`, rebuild `engine/dist` (plain JS that Node runs
