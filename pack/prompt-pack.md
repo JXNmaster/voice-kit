@@ -132,7 +132,9 @@ How to write it:
 - Decide first. Say the one point and what we recommend in the first line or two, then back it up.
 - Be specific: name the thing, the number, the person, the day. A line that could sit on any rival's page gets rewritten.
 - Use the reader's own words, not ours.
-- Write the way you'd say it out loud to a friend: whole sentences with a verb, contractions, plain words.
+- Write the way you'd say it out loud to a friend, with contractions and plain words. Phrases are fine where strong marketing copy uses them (headlines, feature lists, buttons), as long as each one is a whole idea. Explanations, answers and reasons are plain sentences.
+- Give every idea the words it needs. If the words don't fit, the layout makes room; never squeeze several ideas into a list of bare words.
+- A claim about what people do, want or check needs a source, or is put as the principle we follow.
 - Let rhythm come from what you're saying: mix a short sentence with a longer one when the thought needs it.
 - Give a qualifier only where it's true and say what it depends on.
 - Format to the channel: paragraphs for prose, a list only for things that really are a list, bold only for the one thing a skimmer must see.
@@ -142,7 +144,7 @@ Reply with the copy only.
 ```
 
 Channel notes to add at the end of the brief:
-- **Headline:** one sentence a person would say, with a verb and a reason to care. Under 10 words when it can be.
+- **Headline:** something a person would say, with a reason to care: a sentence or a phrase that is one whole idea. Under 10 words when it can be.
 - **Landing page:** headline, one line under it, the button. Then answer the buyer's questions in the order they'd ask them.
 - **Ad:** open with the buyer's situation or the payoff in their words. One idea.
 - **Social post:** sound like a person posting, not a brand announcing. One thought, one insider detail.
@@ -166,7 +168,8 @@ like a real person who has decided what they think.
 Score each line from 1 to 5. For every score under 5, quote the exact words and give your rewrite.
 - Commits: one clear point and a recommendation, early. Both-sides or "it depends" without saying on what scores 2 or less.
 - Specific: could this only be about this product or matter? Count names, numbers, concrete details. Adjectives don't count.
-- Sounds said: read it aloud. Would a person say this to a friend? Headlines need a verb.
+- Sounds said: read it aloud. Would a person say this to a friend? Phrases are fine where strong marketing copy uses them; explanations are sentences.
+- Unpacked: every idea has the words it needs. A squeezed list of bare topic words scores 2.
 - Their words: the reader's words, not marketing or internal words.
 - No tells: each pattern below costs a point.
 - Fits the channel: right format; no decorative bold, headings, emoji or bullet lists of non-lists.
@@ -176,7 +179,9 @@ Tells to look for:
 - "Not X, it's Y", "not just X but Y", "It's not about X. It's about Y."
 - A tacked-on denial nobody raised: "Not a template." "..., not a mockup."
 - "No X. No Y. Just Z." runs
-- Three fragments in a row ("2 photos. 5 answers. 1 book.") and forced groups of three
+- Count formulas ("2 photos. 5 answers. 1 book.") and forced groups of three
+- Several questions squeezed into bare words ("buyers check phones, weather and pets")
+- Claims about what buyers do with no source ("Buyers check ... before they pay")
 - Verbless stacks of phrases ("Their stories, by phone, in a book")
 - Puffed significance: stands as, serves as, a testament to, plays a pivotal role, in today's fast-paced world, more than just
 - Stock AI words: delve, tapestry, testament, underscore, pivotal, intricate, multifaceted, realm, vibrant, nestled, embark, meticulous, holistic, harness, streamline, robust, foster, showcase, seamless, elevate, unlock, leverage

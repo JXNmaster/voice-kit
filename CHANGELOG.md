@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 (2026-12-16)
+The copy codex: `engine/src/codex.ts` holds dated lines from leading sites by context (hero, feature,
+FAQ, CTA, reason, email, report), and the writer prompt shows a few for the channel to model on, never
+copy. Phrases are fine where strong marketing copy uses them; explanations stay sentences. Clarity beats
+fitting a space. New tells: several ideas squeezed into bare words, claims about what buyers do with no
+source, count formulas. The rubric gains "Unpacked" (8 lines). Engine matches stack 1.18.0 (also brings
+the stance and store changes since 1.9.1). **Redo:** run `scripts/check.mjs` on live copy for the new tells;
+editors using the pack add the Unpacked line.
+
 ## 1.3.0 (2026-11-03)
 `scripts/check.mjs` checks a draft for AI tells and unlisted claims with no AI and no install.
 `engine/dist` is the engine as plain JavaScript. Engine matches stack 1.9.1: curly apostrophes no

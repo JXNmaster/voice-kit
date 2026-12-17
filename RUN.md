@@ -15,7 +15,7 @@ instead of waiting on them.
 - **The profile** you were pointed at (copy `profiles/example.md` to start). It names the
   organization, the workspace folder, the departments, and where each source lives.
 - **The method:** `pack/prompt-pack.md` (brief, voice profile, charter template = Prompt C, writer
-  and editor prompts, the tells list, the 7-line rubric, owner questions, release intake). For legal
+  and editor prompts, the tells list, the 8-line rubric, the copy codex, owner questions, release intake). For legal
   writing or ndMAX, also read `pack/legal-writing.md`.
 - **Scripts (Node 18+, no installs):** `scripts/check.mjs` (AI tells and unlisted claims in a draft), `scripts/pull-site.mjs` (public site through its sitemap,
   follows robots.txt, one page a second) and `scripts/pull-docebo.mjs` (Docebo course catalog, course

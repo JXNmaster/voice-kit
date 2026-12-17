@@ -19,12 +19,15 @@ exports.briefGaps = briefGaps;
 exports.writerPrompt = writerPrompt;
 exports.editorPrompt = editorPrompt;
 exports.rubricVerdict = rubricVerdict;
+const codex_js_1 = require("./codex.js");
 // What the writer is told: positive instructions only (say what to do, not what to avoid).
 exports.HUMAN_RULES = [
     "Decide first. Say the one point and what we recommend in the first line or two, then back it up.",
     "Be specific: name the thing, the number, the person, the day. A line that could sit on any rival's page gets rewritten.",
     "Use the reader's own words (reviews, support emails, the help chat), not ours.",
-    "Write the way you'd say it out loud to a friend: whole sentences with a verb, contractions, plain words.",
+    "Write the way you'd say it out loud to a friend: contractions, plain words. Headlines, feature lists and buttons may be phrases, as strong marketing pages use them; each phrase is one whole idea a reader gets at once. Explanations, answers and reasons are plain sentences.",
+    "Give every idea the words it needs. When a line names several things, write each one out the way the reader would ask or say it. Clarity beats fitting a space: if the words don't fit, the layout makes room; never squeeze the words.",
+    "When you say what people do, want or check, say how we know (a named source, or our own numbers), or put it as the principle we follow (\"answer the questions people ask, so they don't leave the page to look\").",
     "Let rhythm come from what you're saying: mix a short sentence with a longer one when the thought needs it.",
     "Give a qualifier only where it's true and say what it depends on (\"if your parent screens unknown numbers, tell them first\").",
     "Format to the channel: paragraphs for prose, a list only for things that really are a list, bold only for the one thing a skimmer must see.",
@@ -34,7 +37,7 @@ exports.HUMAN_RULES = [
 exports.PUNCTUATION_RULE = "Punctuate with commas, periods and parentheses; join two thoughts with a comma or make them two sentences.";
 // Channel notes (tone shifts, voice stays).
 exports.CHANNEL_NOTES = {
-    headline: "One sentence a person would say, with a verb and a reason to care. Under 10 words when it can be.",
+    headline: "A line a person would say: a short sentence, or a phrase that names the thing and the payoff. Under 10 words when it can be, never by squeezing several ideas into one.",
     page: "Headline, one line under it, the button. Then answer the buyer's questions in the order they'd ask them.",
     ad: "Open with the buyer's situation or the payoff in their words. One idea. No price.",
     social: "Sound like a person posting, not a brand announcing. One thought, a detail only an insider would know.",
@@ -44,6 +47,13 @@ exports.CHANNEL_NOTES = {
     pdf: "Lead each section with its conclusion. Numbers and named examples over adjectives.",
     reply: "The answer first, in the customer's words, then the one next step.",
 };
+// Who a claim about behaviour is about, and what it says they do (Ben, 2026-12-16: never claim what buyers do
+// without research behind it). "check out" and "check in" are actions on a page, not claims.
+const WHO = "(?:buyers|shoppers|visitors|customers|users|readers|parents|owners|people|most (?:people|buyers|shoppers|visitors|customers|users)|nobody|no one)";
+const DOES = "(?:check(?!\\s*(?:out|in)\\b)s?|look (?:for|at)|want|expect|care about|compare|prefer|scan|skim|ignore|trust|distrust|hate|love|decide|judge|bounce|leave|abandon|read|scroll)";
+const SOURCE_CUE = /https?:\/\/|\baccording to\b|\bfound\b|\bour (?:own )?(?:tests?|data|numbers|survey)\b|\bin our (?:tests|chat|survey)\b|\bstud(?:y|ies)\b|\bsurvey(?:ed)?\b|\bresearch (?:by|from)\b|\d+(?:\.\d+)?%|\(source|\bBaymard\b|\bNielsen\b|\bNN\/g\b|\bsaid\b|\btold us\b/i;
+// Verbs that introduce a list of topics a reader is said to check or ask about.
+const MULLS = "(?:check(?:s|ing)?|weigh(?:s|ing)?|consider(?:s|ing)?|compare(?:s|ing)?|research(?:es|ing)?|(?:ask|asks|asking|worry|worries|wonder|wonders|think|thinks|care|cares) about|look(?:s|ing)? (?:at|for)|questions? (?:about|on|like))";
 const AI_WORDS = [
     "delve", "delves", "delving", "tapestry", "testament", "underscore", "underscores", "pivotal", "intricate", "multifaceted",
     "realm", "vibrant", "bustling", "nestled", "embark", "meticulous", "meticulously", "holistic", "paradigm", "harness",
@@ -64,8 +74,17 @@ exports.TELLS = [
         why: "a tacked-on \"Not a ...\" denial nobody raised", fix: "State what it is with a detail that proves it." },
     { key: "no_no_just", strength: "strong", pattern: /\bno [^.!?,]{1,25}[.,]\s*no [^.!?,]{1,25}[.,]\s*(no|just|only)\b/i,
         why: "\"No X. No Y. Just Z.\" run", fix: "Say the one thing that matters in a whole sentence." },
-    { key: "staccato", strength: "strong", pattern: /(^|[.!?]\s+)([^\s.!?]+(\s[^\s.!?]+){0,2}[.!?]\s+){2}[^\s.!?]+(\s[^\s.!?]+){0,2}[.!?](\s|$)/,
-        why: "three fragments in a row (\"2 photos. 5 answers. 1 book.\")", fix: "Join them into one sentence a person would say." },
+    // Weak since 2026-12-16 (Ben: "They don't always need to be sentences"): leaders' heroes use runs of fragments
+    // ("Foldable. Posable. And durable."), so a run alone is no longer a rewrite; with another tell it still is.
+    { key: "staccato", strength: "weak", pattern: /(^|[.!?]\s+)([^\s.!?]+(\s[^\s.!?]+){0,2}[.!?]\s+){2}[^\s.!?]+(\s[^\s.!?]+){0,2}[.!?](\s|$)/,
+        why: "three fragments in a row", fix: "Keep the run only if each fragment is a whole idea a reader gets at once; otherwise join them into one sentence." },
+    // A count formula stays strong: each fragment is a number standing in for a step the reader has to imagine.
+    { key: "count_formula", strength: "strong", pattern: /(^|[.!?]\s+)(\d+\+? [a-z]+[.!?]\s+){2}\d+\+? [a-z]+[.!?](\s|$)/i,
+        why: "a count formula (\"2 photos. 5 answers. 1 book.\") that leaves the reader to work out what happens", fix: "Say what the buyer does and what they get, in a sentence." },
+    { key: "topic_squeeze", strength: "strong", pattern: new RegExp(`\\b${MULLS} [a-z]+, [a-z]+,? (?:and|or) [a-z]+\\b`, "i"),
+        why: "several ideas squeezed into a list of bare words (\"check phones, weather and pets\"), so the reader has to guess what each word stands for", fix: "Write each item out as the question or thing it is (\"whether it works on a phone as well as a browser, ...\"). Give it the room it needs." },
+    { key: "unsourced_behavior", strength: "strong", pattern: new RegExp(`\\b${WHO}\\s+(?:(?:usually|always|often|mostly|really|first|tend to|will|all|rarely|never|don't|do not)\\s+)*${DOES}\\b`, "i"), unless: SOURCE_CUE,
+        why: "a claim about what people do, with no source", fix: "Name the source (a study, our own test numbers, what a customer told us) or state it as the principle we follow." },
     { key: "phrase_stack", strength: "strong", pattern: /\w, (by|from|in|with|for|on) [^,.!?]{1,25}, (by|from|in|with|for|on|and) /i,
         why: "a verbless stack of phrases (\"Their stories, by phone, in a book\") reads like a spec sheet", fix: "Make it a sentence with a verb: who does what, and what they get." },
     { key: "ai_words", strength: "strong", pattern: new RegExp(`\\b(${AI_WORDS.join("|")})\\b`, "i"),
@@ -112,6 +131,21 @@ exports.TELLS = [
     { key: "colon_reveal", strength: "weak", pattern: /^[^:.!?]{3,40}: [a-z]/m,
         why: "a set-up and colon reveal", fix: "Say it straight in one sentence." },
 ];
+// The first match whose sentence doesn't carry the tell's `unless` (a named source clears a behaviour claim).
+function firstMatch(text, t) {
+    if (!t.unless)
+        return text.match(t.pattern);
+    const re = new RegExp(t.pattern.source, t.pattern.flags.includes("g") ? t.pattern.flags : t.pattern.flags + "g");
+    for (const m of text.matchAll(re)) {
+        const at = m.index ?? 0;
+        const start = Math.max(text.lastIndexOf(". ", at), text.lastIndexOf("! ", at), text.lastIndexOf("? ", at), text.lastIndexOf("\n", at)) + 1;
+        const ends = [". ", "! ", "? ", "\n"].map((e) => text.indexOf(e, at)).filter((i) => i >= 0);
+        const sentence = text.slice(start, ends.length ? Math.min(...ends) + 1 : text.length);
+        if (!t.unless.test(sentence))
+            return m;
+    }
+    return null;
+}
 // Plain text in, findings out (strip HTML first; check rendered text, not Markdown source). Strong
 // tells and chat leftovers always report; weak tells report only when two or more show up together,
 // as the research advises. `allow`: tell keys this voice uses on purpose (its profile's `allow`).
@@ -123,7 +157,7 @@ function voiceProblems(raw, opts = {}) {
     for (const t of exports.TELLS) {
         if (allowed.has(t.key) && t.strength !== "fail")
             continue;
-        const m = text.match(t.pattern);
+        const m = firstMatch(text, t);
         if (!m)
             continue;
         const f = { key: t.key, level: t.strength === "fail" ? "fail" : "rewrite", text: m[0].trim(), why: t.why, fix: t.fix };
@@ -136,11 +170,12 @@ function voiceProblems(raw, opts = {}) {
 exports.VOICE_RUBRIC = [
     { key: "commits", name: "Commits", ask: "Does it make one clear point and recommend something, early? Any both-sides or 'it depends' without saying what it depends on scores 2 or less." },
     { key: "specific", name: "Specific", ask: "Could this line only be about this product? Count the names, numbers and concrete details. Adjectives don't count." },
-    { key: "said", name: "Sounds said", ask: "Read it aloud. Would a person say this to a friend? Headlines need a verb. Stiff words or fragments score 3 or less." },
+    { key: "said", name: "Sounds said", ask: "Read it aloud. Would a person, or a good marketing page, say it this way? Phrases and fragments are fine where strong marketing copy uses them (headlines, feature lists, buttons), each one a whole idea. Stiff words, or explanations chopped into fragments, score 3 or less." },
+    { key: "unpacked", name: "Unpacked", ask: "Can a first-time reader get every idea without guessing what a word stands for? A clause that squeezes several ideas into a list of bare topic words (\"buyers check phones, weather and pets\") scores 2: each idea gets written out the way the reader would ask it, and the layout makes room. Shortness never excuses a line the reader has to decode." },
     { key: "their_words", name: "Their words", ask: "Does it use the reader's words (from the profile's samples and say-list), not marketing or internal words?" },
-    { key: "clean", name: "No tells", ask: "Any pattern from the tells list (em dashes unless the profile allows them, contrast framing, forced threes, staccato fragments, AI words, hype, hook questions, unnamed experts, canned wrap-ups, puffed significance, trailing -ing)? Each one costs a point." },
+    { key: "clean", name: "No tells", ask: "Any pattern from the tells list (em dashes unless the profile allows them, contrast framing, forced threes, squeezed lists of bare words, unsourced claims about what people do, AI words, hype, hook questions, unnamed experts, canned wrap-ups, puffed significance, trailing -ing)? Each one costs a point." },
     { key: "shape", name: "Fits the channel", ask: "Is the format right for the channel (paragraphs, lists only for lists, no decorative bold, headings or emoji)?" },
-    { key: "true", name: "True", ask: "Is every checkable fact in the brief's proof list? Checkable means a number, price, date, name, feature, result, quote, review, ranking or certification about us, our product or our customers. Advice and opinions that follow the brief's position (its reason and its exception included) are not facts, and neither is a made-up example plainly offered as one (\"say your shop gets a rush in May\") that states nothing about us. Any invented checkable fact fails.", hard: true },
+    { key: "true", name: "True", ask: "Is every checkable fact in the brief's proof list? Checkable means a number, price, date, name, feature, result, quote, review, ranking or certification about us, our product or our customers. Advice and opinions that follow the brief's position (its reason and its exception included) are not facts, and neither is a made-up example plainly offered as one (\"say your shop gets a rush in May\") that states nothing about us. A claim about what people do, want or check is a checkable fact too: it needs a named source or our own numbers, or it must be put as the principle we follow. Any invented checkable fact fails.", hard: true },
 ];
 exports.RUBRIC_PASS = { each: 4, hardMustBe: 5, maxRounds: 2 };
 const list = (xs) => xs.map((x) => `- ${x}`).join("\n");
@@ -177,9 +212,10 @@ function writerPrompt(p, b) {
         `You write for ${p.brand}. Write like the person in the voice profile, matching the examples' rhythm, word choice and punctuation. The examples show the voice; don't copy their content.`,
         profileBlock(p),
         briefBlock(b),
+        (0, codex_js_1.codexBlock)(b.channel, 3),
         `How to write it:\n${list(p.allow?.includes("em_dash") ? exports.HUMAN_RULES : [...exports.HUMAN_RULES, exports.PUNCTUATION_RULE])}`,
         `Reply with the copy only.`,
-    ].join("\n\n");
+    ].filter(Boolean).join("\n\n");
 }
 // The editor's prompt: a fresh reviewer (ideally another model family) scores the draft, quoting
 // the line behind every lost point and giving the rewrite. Reasoning before the score, because
