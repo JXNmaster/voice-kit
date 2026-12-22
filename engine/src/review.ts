@@ -106,10 +106,15 @@ const squash = (t: string) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").re
 
 export type JudgeRun = { model: string; answer: JudgeAnswer | null; error?: string };
 export type JudgeLow = { model: string; key: JudgeKey; score: number; reason: string };
-export type PanelVerdict = { pass: boolean; held: string[]; low: JudgeLow[]; findings: { model: string; quote: string; rule: string; fix: string }[]; dropped: number; scores: Record<string, Partial<Record<JudgeKey, number>>> };
+export type PanelVerdict = { pass: boolean; held: string[]; low: JudgeLow[]; holding: JudgeLow[]; findings: { model: string; quote: string; rule: string; fix: string }[]; dropped: number; scores: Record<string, Partial<Record<JudgeKey, number>>> };
 
-// Code decides from the panel's answers. Every judge must answer every criterion for the format; any score under 3 holds the
-// piece; findings that don't quote the draft are dropped (counted, never acted on).
+// Code decides from the panel's answers. Every judge must answer every criterion for the format. A criterion holds the piece
+// when two judges score it under 3, or when any judge scores it 1. One judge's lone 2 is returned (`low`) for the writer to
+// fix but doesn't hold: on 2026-12-22 one judge, run twice on the same four pages, moved its 2s between criteria each run
+// (answers 2 and dry 3, then answers 3 and dry 2) while the other judge passed them all, so a lone 2 was measuring the
+// judge, not the page. Both judges agreeing still caught the generic guide and the repetitive comparison. Findings that
+// don't quote the draft are dropped (counted, never acted on).
+export const HOLD_AGREE = 2;
 export function judgeVerdict(draft: string, format: ReviewFormat, runs: readonly JudgeRun[]): PanelVerdict {
   const lines = judgeLinesFor(format);
   const held: string[] = [];
@@ -137,7 +142,8 @@ export function judgeVerdict(draft: string, format: ReviewFormat, runs: readonly
   }
   if (new Set(runs.map((r) => familyOf(r.model))).size < Math.min(2, runs.length)) held.push("the panel needs judges from two model families");
   if (runs.some((r) => familyOf(r.model) === REVIEW_WRITER_FAMILY)) held.push("a judge from the writer's own model family");
-  return { pass: !held.length && !low.length, held, low, findings, dropped, scores };
+  const holding = low.filter((l) => l.score <= JUDGE_SCALE.min || low.filter((o) => o.key === l.key).length >= Math.min(HOLD_AGREE, runs.length));
+  return { pass: !held.length && !holding.length, held, low, holding, findings, dropped, scores };
 }
 
 // ---- Planted bad drafts: a judge that passes one is broken, and the run is void.

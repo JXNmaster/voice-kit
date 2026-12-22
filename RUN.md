@@ -52,8 +52,9 @@ instead of waiting on them.
    rubric scores, plus a blind A/B sheet for the owners to judge.
 7b. **Set up the review for anything that publishes without a person reading it** (`engine/src/review.ts`):
    two judges from two model families that are not the writer's, each scoring the anchored criteria in
-   `JUDGE_RUBRIC` from 1 to 4 with reasons first (`judgePrompt`); code decides (`judgeVerdict`: any score under
-   3, a missing answer or one family only holds the piece). Every run also gives each judge one of the planted
+   `JUDGE_RUBRIC` from 1 to 4 with reasons first (`judgePrompt`); code decides (`judgeVerdict`: a criterion
+   both judges score under 3, any score of 1, a missing answer or one family only holds the piece; one judge's
+   lone 2 goes back to the writer as a note). Every run also gives each judge one of the planted
    bad drafts (`PLANTED`); a judge that passes it voids the run (`canaryOk`). A rewrite may not add a number,
    name or quote (`claimsDrift`). Store a hash of the reviewed words (`contentHash`) so a changed page has no
    pass. Calibrate the judges on a handful of labelled drafts before trusting them, and again when a model changes.
