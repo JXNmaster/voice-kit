@@ -65,7 +65,7 @@ const AI_WORDS = [
 ];
 exports.TELLS = [
     // Chat leftovers: never on a page.
-    { key: "chat_leftover", strength: "fail", pattern: /\b(I hope this helps|Certainly!|Great question|As an AI\b|let me know if you|Here'?s (a|an|the|your) (revised|rewritten|draft|updated|polished)|I'?d be happy to|as of my last (knowledge|training) update)/i,
+    { key: "chat_leftover", strength: "fail", pattern: /\b(I hope this helps|Certainly!|Great question|As an AI\b|let me know if you|Here'?s (a|an|the|your) (revised|rewritten|draft|updated|polished)|I'?d be happy to|as of my last (knowledge|training) update|as an? (large )?language model|I (can'?t|cannot) browse)/i,
         why: "chatbot text left in the copy", fix: "Delete it." },
     // Strong: one is enough to rewrite.
     { key: "contrast_frame", strength: "strong", pattern: /\bnot (just|only|merely|simply) [^.!?]{1,50}(,|;|:|—|–| -)\s*(it'?s|but|they'?re|this is|we'?re)\b|\bnot (just|only|merely) [^.!?]{1,50}\bbut( also)?\b|\bit'?s not (about )?[^.!?]{1,40}[,;:—–]\s*it'?s\b|\b(isn'?t|aren'?t|wasn'?t) just (a|an|the)? ?[^.!?]{1,30}[,;:—–]\s*(it'?s|they'?re)\b/i,
@@ -111,8 +111,26 @@ exports.TELLS = [
         why: "a canned summary at the end", fix: "End on the last useful thing: the next step or the strongest fact." },
     { key: "placeholder", strength: "fail", pattern: /\[(your|insert|add|company|business|brand|product|name|date|year|founder|city|phone|email|address)\b[^\]]{0,40}\]|\bINSERT_[A-Z_]+|\bPASTE_[A-Z_]+_HERE\b|\blorem ipsum\b|\b\d{4}-XX-XX\b|\(add [^)]{1,40} here\)/i,
         why: "template text left in", fix: "Put the real detail in, or cut the line." },
-    { key: "markup_leftover", strength: "fail", pattern: /\*\*[^*\n]{1,80}\*\*|(^|\n)#{1,4} \S|\[[^\]]{1,60}\]\(https?:|contentReference\[|utm_source=(chatgpt|openai|copilot)/i,
+    { key: "markup_leftover", strength: "fail", pattern: /\*\*[^*\n]{1,80}\*\*|(^|\n)#{1,4} \S|\[[^\]]{1,60}\]\(https?:|contentReference\[|oaicite|utm_source=(chatgpt|openai|copilot|perplexity|claude|gemini)|referrer=grok|\bturn0search\d/i,
         why: "Markdown or chatbot markup showing in the finished text (check the rendered text, not Markdown source)", fix: "Render it, or remove the marks." },
+    // Added 2026-12-22 from the deep research (docs/voice/human-content.md): Wikipedia's "Signs of AI writing" (rev. 2026-12-06),
+    // the expert-reader study (Russell, Karpinska & Iyyer, ACL 2025) and editors' lists.
+    { key: "interpretive_hedge", strength: "strong", pattern: /\bshould (?:be seen|be understood|be read|be viewed) as\b|\bthe available (?:information|evidence|data) (?:does not|doesn't) (?:establish|show|confirm)\b|\bit remains (?:unclear|to be seen) whether\b|\bis best understood as\b/i,
+        why: "a hedge about how to read a fact (a 2026 model habit)", fix: "Say what is known and what isn't, plainly." },
+    { key: "false_exclusive", strength: "strong", pattern: /\b(what (?:most|many) (?:people|founders|owners|buyers) (?:miss|get wrong|don'?t (?:know|realize|get))|(?:few|most) people (?:realize|know|notice) (?:that|this)|nobody (?:talks|tells you) about|the (?:secret|trick) (?:most|nobody|no one))\b/i,
+        why: "false exclusivity (\"what most people miss\")", fix: "Give the fact; let the reader decide it's news." },
+    { key: "formula_ending", strength: "strong", pattern: /(^|[.!?]\s+|\n)(despite (?:these|its|their|the|some) (?:challenges|limitations|drawbacks)|looking ahead,|as (?:we|the industry) (?:look|move)s? (?:ahead|forward)|the future (?:of [a-z ]{1,30} )?(?:looks|is) bright|only time will tell)/i,
+        why: "a formula ending (\"Despite these challenges...\", \"the future looks bright\")", fix: "End on the last useful fact or the next step." },
+    { key: "stock_name", strength: "strong", pattern: /\b(?:[Mm]eet|[Tt]ake|[Cc]onsider|[Ii]magine|[Ss]ay) (Sarah|Emily|Jessica|Emma|Olivia|Sophia|Maya|Priya|Alex|Jordan|Jake|Mike)\b(?=,| (?:a|an|who|runs|owns|is|wants|has)\b)/,
+        why: "a stock example person (\"Meet Sarah, a busy...\"), the name AI picks for made-up people", fix: "Use a real, sourced example, or describe the situation without inventing a person." },
+    { key: "magic_adverb", strength: "weak", pattern: /\b(quietly|fundamentally|profoundly|deeply|incredibly) (?!rooted\b)[a-z]+/i,
+        why: "an adverb doing the work a fact should", fix: "Cut it, or replace it with the detail that proves it." },
+    { key: "rather_than", strength: "weak", pattern: /\brather than\b/i,
+        why: "a \"Y rather than X\" contrast, the newer form of not-X-but-Y", fix: "Say Y; drop X unless a reader really assumes it." },
+    { key: "vague_link", strength: "weak", pattern: /\b(?:is|are|was|were|has been|have been) (?:closely |often )?(?:associated|linked|connected) with\b|\bin connection with\b/i,
+        why: "\"associated with\" in place of saying what happened", fix: "Say who did what." },
+    { key: "name_drop", strength: "weak", pattern: /\b(?:featured in|has been (?:covered|featured) by|independent coverage|an? (?:active|strong) (?:social media|online) presence|widely (?:recognized|cited|covered))\b/i,
+        why: "media or presence name-dropping", fix: "Cite the one source that matters and what it said, or cut it." },
     // Weak: only a problem when two or more show up together.
     { key: "hedge_stack", strength: "weak", pattern: /\b(may|might|could|perhaps|possibly|potentially|arguably|somewhat|generally|typically)\b[^.!?]{0,60}\b(may|might|could|perhaps|possibly|potentially|arguably|somewhat|generally|typically|can help)\b/i,
         why: "two hedges in one sentence", fix: "Keep the one true qualifier and say what it depends on." },

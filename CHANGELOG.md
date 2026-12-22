@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.5.0 (2026-12-22)
+The review nothing skips: `engine/src/review.ts` holds a panel of two judges from model families other than
+the writer's, six anchored criteria scored 1 to 4, a planted bad draft in every run, a fail-closed verdict in
+code, `claimsDrift` (a rewrite may not add facts) and `contentHash` (a receipt for the exact words). New tells
+from 2026 research (Wikipedia's "Signs of AI writing", Russell et al. ACL 2025): interpretive hedges ("should
+be seen as"), false exclusives ("what most people miss"), formula endings ("despite these challenges"), stock
+example names ("Meet Sarah, a..."), chatbot citation leftovers; and, counted only in pairs, "rather than",
+adverbs like "quietly" and "fundamentally", vague "associated with", media name-drops. Engine matches stack
+1.19.0. **Redo:** run `scripts/check.mjs` on live copy for the new tells; a headless pipeline adds step 7b.
+
 ## 1.4.0 (2026-12-16)
 The copy codex: `engine/src/codex.ts` holds dated lines from leading sites by context (hero, feature,
 FAQ, CTA, reason, email, report), and the writer prompt shows a few for the channel to model on, never
