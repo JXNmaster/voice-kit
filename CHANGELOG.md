@@ -8,7 +8,9 @@ from 2026 research (Wikipedia's "Signs of AI writing", Russell et al. ACL 2025):
 be seen as"), false exclusives ("what most people miss"), formula endings ("despite these challenges"), stock
 example names ("Meet Sarah, a..."), chatbot citation leftovers; and, counted only in pairs, "rather than",
 adverbs like "quietly" and "fundamentally", vague "associated with", media name-drops. Engine matches stack
-1.19.0. **Redo:** run `scripts/check.mjs` on live copy for the new tells; a headless pipeline adds step 7b.
+1.19.0. Also from a second research pass the same day: two more paired tells, a comment tacked on as an
+"-ing" clause (", making it easier to...") and "this matters because"; and a claim with `about: "<company>"`
+must cite that company's own page and expire within 45 days (`rivalClaimErrors`). **Redo:** run `scripts/check.mjs` on live copy for the new tells; a headless pipeline adds step 7b.
 
 ## 1.4.0 (2026-12-16)
 The copy codex: `engine/src/codex.ts` holds dated lines from leading sites by context (hero, feature,
