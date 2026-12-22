@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 (2026-12-22)
+Opinions from decisions: `engine/src/stance.ts` gains `decisionOpinionPrompt` and `parseDecisionOpinions`.
+The owner never has to write their opinions out. Each answered decision (the option they picked and anything
+they said with it) is read once, and an opinion is kept only when it quotes those words exactly. The same view
+decided again becomes firm; a bare tap is only a leaning and never overturns a view the owner put in words.
+Engine matches stack 1.20.0. Nothing to redo: new decisions feed the catalog from here on.
+
 ## 1.5.0 (2026-12-22)
 The review nothing skips: `engine/src/review.ts` holds a panel of two judges from model families other than
 the writer's, six anchored criteria scored 1 to 4, a planted bad draft in every run, a fail-closed verdict in
