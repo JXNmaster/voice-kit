@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 (2026-12-22)
+The panel's pass rule: `judgeVerdict` in `engine/src/review.ts` now holds a piece on a criterion only when both
+judges score it under 3, or either scores it 1 (`HOLD_AGREE`). One judge's lone 2 comes back in `low` as a note
+for the writer; `holding` lists what held. Reason: one judge, run twice on unchanged pages, moved its 2s between
+criteria while the other passed them, so a lone 2 measured the judge. Eight deliberately flawed drafts all still
+held with both judges agreeing. Engine matches stack 1.21.0. Redo: nothing published; a piece held on one
+judge's lone 2 can be reviewed again.
+
 ## 1.6.0 (2026-12-22)
 Opinions from decisions: `engine/src/stance.ts` gains `decisionOpinionPrompt` and `parseDecisionOpinions`.
 The owner never has to write their opinions out. Each answered decision (the option they picked and anything

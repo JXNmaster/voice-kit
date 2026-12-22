@@ -14,7 +14,7 @@
 // - Rewrites keep the facts. A rewrite may not add a number, price, quote, link or name the draft before it lacked (`claimsDrift`).
 // Code decides every verdict; prompts never do.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.REVIEW_STEPS = exports.CHAT_URL = exports.plantedFor = exports.PLANTED = exports.familyOf = exports.REVIEW_WRITER_FAMILY = exports.REVIEW_PANEL = exports.judgeLinesFor = exports.JUDGE_RUBRIC = exports.JUDGE_SCALE = void 0;
+exports.REVIEW_STEPS = exports.CHAT_URL = exports.plantedFor = exports.PLANTED = exports.HOLD_AGREE = exports.familyOf = exports.REVIEW_WRITER_FAMILY = exports.REVIEW_PANEL = exports.judgeLinesFor = exports.JUDGE_RUBRIC = exports.JUDGE_SCALE = void 0;
 exports.judgePrompt = judgePrompt;
 exports.parseJudge = parseJudge;
 exports.judgeVerdict = judgeVerdict;
@@ -106,8 +106,13 @@ function parseJudge(reply) {
     }
 }
 const squash = (t) => t.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, " ").trim();
-// Code decides from the panel's answers. Every judge must answer every criterion for the format; any score under 3 holds the
-// piece; findings that don't quote the draft are dropped (counted, never acted on).
+// Code decides from the panel's answers. Every judge must answer every criterion for the format. A criterion holds the piece
+// when two judges score it under 3, or when any judge scores it 1. One judge's lone 2 is returned (`low`) for the writer to
+// fix but doesn't hold: on 2026-12-22 one judge, run twice on the same four pages, moved its 2s between criteria each run
+// (answers 2 and dry 3, then answers 3 and dry 2) while the other judge passed them all, so a lone 2 was measuring the
+// judge, not the page. Both judges agreeing still caught the generic guide and the repetitive comparison. Findings that
+// don't quote the draft are dropped (counted, never acted on).
+exports.HOLD_AGREE = 2;
 function judgeVerdict(draft, format, runs) {
     const lines = (0, exports.judgeLinesFor)(format);
     const held = [];
@@ -147,7 +152,8 @@ function judgeVerdict(draft, format, runs) {
         held.push("the panel needs judges from two model families");
     if (runs.some((r) => (0, exports.familyOf)(r.model) === exports.REVIEW_WRITER_FAMILY))
         held.push("a judge from the writer's own model family");
-    return { pass: !held.length && !low.length, held, low, findings, dropped, scores };
+    const holding = low.filter((l) => l.score <= exports.JUDGE_SCALE.min || low.filter((o) => o.key === l.key).length >= Math.min(exports.HOLD_AGREE, runs.length));
+    return { pass: !held.length && !holding.length, held, low, holding, findings, dropped, scores };
 }
 // ---- Planted bad drafts: a judge that passes one is broken, and the run is void.
 // Generic, so any brand can plant them; each fails several criteria at once and stays well clear of borderline.
