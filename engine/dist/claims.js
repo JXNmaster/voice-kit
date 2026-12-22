@@ -4,8 +4,25 @@
 // list with its source, or it doesn't ship. The writer may only use claims on the list; this is the
 // check that proves it did. Legal-facing companies keep their approved statistics here verbatim.
 Object.defineProperty(exports, "__esModule", { value: true });
+exports.RIVAL_CLAIM_DAYS = void 0;
+exports.rivalClaimErrors = rivalClaimErrors;
 exports.claimProblems = claimProblems;
 exports.claimsBlock = claimsBlock;
+// A fact about a named rival is the claim most likely to be wrong by next month and the one with the lowest bar for a
+// false advertising complaint, so it needs the rival's own page as its source and a checked-by date no further out than this.
+exports.RIVAL_CLAIM_DAYS = 45;
+function rivalClaimErrors(c, today = new Date().toISOString().slice(0, 10)) {
+    if (!c.about || !c.about.trim())
+        return [];
+    const errs = [];
+    if (!/^https:\/\/\S+/.test(c.source.trim()))
+        errs.push(`claim "${c.id}" is about ${c.about}: its source must start with a link to their own page`);
+    if (!c.expires || !/^\d{4}-\d{2}-\d{2}$/.test(c.expires))
+        errs.push(`claim "${c.id}" is about ${c.about}: it needs an expires date (YYYY-MM-DD)`);
+    else if (c.expires > new Date(Date.parse(today) + exports.RIVAL_CLAIM_DAYS * 86400000).toISOString().slice(0, 10))
+        errs.push(`claim "${c.id}" is about ${c.about}: expires may be at most ${exports.RIVAL_CLAIM_DAYS} days out, so the fact gets read again`);
+    return errs;
+}
 // The shapes that make a sentence a claim. Superlatives only count with "the" or as fixed phrases,
 // so "the first page" is caught but "first, pick a size" isn't.
 const SHAPES = [
