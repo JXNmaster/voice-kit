@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 (2026-12-29)
+The `ai_words` tell in `engine/src/voice.ts` flags "harness" only as the verb ("harness the power of"). The
+thing (a dog harness, a climbing harness) is no longer a tell. Engine matches stack 1.21.1. Redo: nothing.
+
 ## 1.7.0 (2026-12-22)
 The panel's pass rule: `judgeVerdict` in `engine/src/review.ts` now holds a piece on a criterion only when both
 judges score it under 3, or either scores it 1 (`HOLD_AGREE`). One judge's lone 2 comes back in `low` as a note
