@@ -56,7 +56,9 @@ const SOURCE_CUE = /https?:\/\/|\baccording to\b|\bfound\b|\bour (?:own )?(?:tes
 const MULLS = "(?:check(?:s|ing)?|weigh(?:s|ing)?|consider(?:s|ing)?|compare(?:s|ing)?|research(?:es|ing)?|(?:ask|asks|asking|worry|worries|wonder|wonders|think|thinks|care|cares) about|look(?:s|ing)? (?:at|for)|questions? (?:about|on|like))";
 const AI_WORDS = [
     "delve", "delves", "delving", "tapestry", "testament", "underscore", "underscores", "pivotal", "intricate", "multifaceted",
-    "realm", "vibrant", "bustling", "nestled", "embark", "meticulous", "meticulously", "holistic", "paradigm", "harness",
+    "realm", "vibrant", "bustling", "nestled", "embark", "meticulous", "meticulously", "holistic", "paradigm",
+    // "harness" only as the verb ("harness the power of"): a dog harness is a thing, not a tell (2026-12-29).
+    "harness(?:ing|ed|es)?\\s+(?:the|your|our|its|their|ai|data|technology)",
     "streamline", "streamlined", "robust", "foster", "fosters", "showcase", "showcasing", "enduring", "boasts", "elevates",
     "ever-evolving", "unparalleled", "effortlessly", "elevated",
     // Wikipedia's "Signs of AI writing" vocabulary by era and the PubMed excess-word studies (docs/voice.md, 2026-11-03).
